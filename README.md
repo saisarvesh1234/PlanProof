@@ -4,7 +4,7 @@
 
 Try the headset brief, enter ₹7 lakh and ask why Hugo was left out. Replace the most expensive creator, apply the preview, then cut the budget to ₹6 lakh. Review the changes and approve or download the plan.
 
-The browser demo offers three campaigns. It uses saved development simulations for preset plans and a simpler score-per-rupee search for other amounts. Edits stay in the tab. Run the Windows app below for local Qwen, fresh simulations and the full optimizer. Regenerate the [browser data](docs/forecasts.json) with `python export_web.py` after preparing the public model.
+The browser demo offers three campaigns. Every budget uses the same browser optimizer, creator constraints and 1,500 confirmation trials. The selected campaign downloads anonymous simulated views (up to 7.6 MB). Edits stay in the tab. Run the Windows app below for local Qwen, fresh simulations and the full optimizer. Regenerate the [browser data](docs/forecasts.json) with `python export_web.py` after preparing the public model.
 
 ## Full dashboard
 
@@ -32,7 +32,7 @@ Enter this brief and select **Plan from my sentence**
 
 Check **Allocation** and **Stress & repair**. Then ask
 
-> Replace the most expensive creator without increasing my budget.
+> I don’t like the most expensive creator. Replace them without increasing my budget.
 
 Review the preview before applying it. **Decision evidence** shows how the agents resolved disagreements.
 

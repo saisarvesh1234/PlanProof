@@ -8,8 +8,8 @@ function add(id,label,fn){
   const b=document.createElement('button');
   b.type='button'; b.textContent=label; b.onclick=fn; $(id).append(b);
 }
-let data,key,campaign,people,plan,preview,target,approved;
-fetch('forecasts.json').then(r=>r.json()).then(db=>{
+let build, data,key,campaign,people,plan,preview,target,approved;
+fetch('forecasts.json?v=2').then(r=>r.json()).then(db=>{
   data=db; $('next').disabled=false; $('notice').textContent='';
 }).catch(()=>{$('notice').textContent='Forecasts could not load. Refresh to retry.'});
 $('reset').onclick=()=>location.reload();
@@ -30,8 +30,9 @@ function parse(s){
   if(!/^\d+(\.\d+)?(lakhs?|lacs?|million|[klm])?$/.test(v))return 0;
   return parseFloat(v)*(/m/.test(v)?1e6:/l/.test(v)?1e5:/k/.test(v)?1000:1);
 }
-$('start').onsubmit=e=>{
+$('start').onsubmit=async e=>{
   e.preventDefault();
+  if ($('next').disabled) return;
   const goal=$('goal').value;
   key=Object.keys(products).find(k=>products[k].test(goal));
   if(!key){$('notice').textContent='Choose a headset, sunscreen or protein snack for this demo.';return;}
@@ -51,40 +52,27 @@ $('start').onsubmit=e=>{
   }
   target=parse($('target').value);
   if(!Number.isSafeInteger(target)||target<1){$('notice').textContent='Enter a positive whole number of views.';return;}
-  try{plan=build(parse($('money').value),[]);render();}
-  catch(err){$('notice').textContent=err.message;}
+  const budget=parse($('money').value);
+  if(!Number.isInteger(budget)||budget<200000||budget>1200000){
+    $('notice').textContent='Choose a budget between ₹2 lakh and ₹12 lakh.';return;
+  }
+  const fields=$('start').querySelectorAll('button, input, textarea');
+  fields.forEach(el=>el.disabled=true);
+  $('notice').textContent='Loading campaign simulations…';
+  try{
+    const response=await fetch(key+'.bin?v='+campaign.version);
+    if(!response.ok)throw Error('Could not load the simulations. Please retry.');
+    const draws=new Float32Array(await response.arrayBuffer());
+    build=createPlanner(campaign,draws);
+    plan=build(budget,[],target);
+    $('notice').textContent='';
+    render();
+  }catch(err){$('notice').textContent=err.message;}
+  finally{fields.forEach(el=>el.disabled=false);}
 };
 function cost([i,n]){return people[i].price*n;}
 function spend(p){return p.orders.reduce((s,row)=>s+cost(row),0);}
-function total(p){return p.mean??p.orders.reduce((s,[i,n])=>s+people[i].views*n,0);}
-function largest(p){return p.swap?.[0]??p.orders.slice().sort((a,b)=>cost(b)-cost(a))[0][0];}
-// Custom budgets rank marginal score per rupee. Reserve four distinct
-// creators before repeats and keep previous exclusions across revisions.
-function build(budget,exclude){
-  if(!Number.isInteger(budget)||budget<200000||budget>1200000)
-    throw Error('Choose a budget between ₹2 lakh and ₹12 lakh.');
-  const saved=exclude.length?campaign.revisions[[budget,...exclude].join('-')]:campaign.plans[budget];
-  if(saved)return {...saved,budget,exclude};
-  const orders=[];
-  let left=budget;
-  while(left>0){
-    let best=-1,value=0;
-    people.forEach((c,i)=>{
-      const n=orders.find(o=>o[0]===i)?.[1]||0;
-      if(exclude.includes(i)||n>=3||(n&&orders.length<4)||c.price>left||
-         (n+1)*c.price*100>35*budget)return;
-      if(!n&&c.price>=300000&&orders.filter(([j])=>people[j].price>=300000).length>=2)return;
-      const score=c.score*c.delivery[n]/c.price;
-      if(score>value){value=score;best=i;}
-    });
-    if(best<0)break;
-    const row=orders.find(o=>o[0]===best);
-    if(row)row[1]++;else orders.push([best,1]);
-    left-=people[best].price;
-  }
-  if(orders.length<4)throw Error('Could not fit four creators. Try another amount.');
-  return {orders,budget,exclude};
-}
+function largest(p){return p.orders.slice().sort((a,b)=>cost(b)-cost(a))[0][0];}
 function reasons(i,p){
   const c=people[i],cap=Math.floor(p.budget*35/100),n=p.orders.find(row=>row[0]===i)?.[1];
   const reason=n?`${n} post(s) use ${(100*c.price*n/p.budget).toFixed(1)}% of your budget (35% cap). `:
@@ -103,37 +91,28 @@ function respond(raw){
   preview=null; $('preview').hidden=true;
   const i=people.findIndex(c=>text.includes(c.name.toLowerCase()));
   if(/^why/.test(text))return reply(i<0?'Choose a creator from the list below.':reasons(i,plan));
-  if(/^(replace|swap)\b/.test(text)&&/most expensive|largest/.test(text)){
+  if(requestsLargestSwap(text)){
     const out=largest(plan),exclude=[...plan.exclude,out];
-    if(plan.swap)preview={...plan.swap[1],budget:plan.budget,exclude};
-    else{
-      const kept=plan.orders.filter(o=>o[0]!==out);
-      const limit=spend(plan)-spend({orders:kept});
-      let candidate,high=0;
-      people.forEach((c,j)=>{
-        if(exclude.includes(j)||kept.some(o=>o[0]===j))return;
-        if(c.price>=300000&&kept.filter(([x])=>people[x].price>=300000).length>=2)return;
-        for(let n=1;n<=3&&c.price*n<=limit;n++){
-          const score=c.delivery.slice(0,n).reduce((s,v)=>s+c.score*v,0);
-          if(score>high){high=score;candidate=[j,n];}
-        }
-      });
-      if(!candidate)return reply('No replacement fits this booking. Your plan is unchanged.');
-      preview={orders:[...kept,candidate],budget:plan.budget,exclude};
-    }
+    const kept=plan.orders.filter(o=>o[0]!==out);
+    const limit=spend(plan)-spend({orders:kept});
+    try{preview=build(plan.budget,exclude,target,{kept,limit});}
+    catch(err){return reply(err.message);}
     const added=preview.orders.find(([j])=>!plan.orders.some(o=>o[0]===j));
     $('preview').hidden=false;
     return reply(`Replace ${people[out].name} with ${people[added[0]].name} for ${inr(cost(added))}. New spend ${inr(spend(preview))}. `+
-      reasons(added[0],preview)+(preview.mean?` Mean views change from ${num(plan.mean)} to ${num(preview.mean)}.`:''));
+      reasons(added[0],preview)+` Mean views change from ${num(plan.mean)} to ${num(preview.mean)}.`);
+  }
+  if(/\b(?:replace|swap)\b/.test(text)){
+    return reply('Your plan is unchanged. To preview a swap, ask “Replace the most expensive creator without increasing my budget.”');
   }
   const amounts=text.match(amountRE);
-  if(/budget|spend/.test(text)&&amounts?.length===1){
+  if((/^(?:(?:please |can you |could you )?(?:cut|reduce|lower|change|set|increase|raise|update|make) )?(?:(?:the|my|our) )?(?:budget|spend(?:ing limit)?)\b/.test(text)||parse(text))&&amounts?.length===1){
     const budget=parse(amounts[0]);
     if(/cut|lower|reduce/.test(text)&&budget>=plan.budget)return reply('Enter a lower budget to make a cut.');
     if(/\bby\b/.test(text))return reply('Please give the new total budget.');
     try{
       const previous=spend(plan);
-      plan=build(budget,plan.exclude);
+      plan=build(budget,plan.exclude,target);
       render(`Budget changed to ${inr(budget)}. Spend moved from ${inr(previous)} to ${inr(spend(plan))}.`);
     }catch(err){reply(err.message);}
     return;
@@ -145,17 +124,17 @@ function render(message=''){
   const p=plan,rows=p.orders.slice().sort((a,b)=>cost(b)-cost(a));
   const posts=rows.reduce((s,o)=>s+o[1],0);
   const flagged=rows.filter(([i])=>people[i].action==='discount').map(([i])=>people[i].name);
-  const range=p.mean?`Middle 80% of simulations · ${num(p.p10)} to ${num(p.p90)} views. `+
-      (target===1000000?`${num(p.hits)} of 1,500 met the target.`:''):'Custom plan · Sum of central forecasts. No simulation for this mix.';
-  $('studio').innerHTML=`<div class="kicker">${approved?'Approved · Demo record':'Review your plan'} / ${p.mean?'Saved simulation':'Browser estimate'}</div>
+  const range=`Middle 80% of simulations · ${num(p.p10)} to ${num(p.p90)} views. `+
+      `${num(p.hits)} of ${num(campaign.trials)} met the target.`;
+  $('studio').innerHTML=`<div class="kicker">${approved?'Approved · Demo record':'Review your plan'} / ${num(campaign.trials)} simulations</div>
     <h1>${labels[key]}</h1>
     <p>${rows.length} creators · ${posts} posts · Avoid ${campaign.avoid.join(' and ')}${p.exclude.length?' · Excluded '+p.exclude.map(i=>people[i].name).join(', '):''}</p>
     ${message?'<aside role="status">'+message+'</aside>':''}
     <div class="metrics"><div>Planned spend<b>${inr(spend(p))}</b><small>${inr(p.budget)} limit</small></div>
     <div>Remaining<b>${inr(p.budget-spend(p))}</b><small>35% cap per creator</small></div>
-    <div>${p.mean?'Mean views':'Summed views'}<b>${num(total(p))}</b><small>${num(target)} target</small></div></div>
+    <div>Mean views<b>${num(p.mean)}</b><small>${num(target)} target</small></div></div>
     <p>${range}</p>
-    ${total(p)<target?'<div class="warn">Your forecast falls short of the target.</div>':''}
+    ${p.mean<target?'<div class="warn">Your forecast falls short of the target.</div>':''}
     <div class="grid"><div class="panel"><h2>Creator allocation</h2><p>Open a row for the forecast and audit.</p>
     ${rows.map(([i,n])=>{
       const c=people[i];
@@ -173,12 +152,12 @@ function render(message=''){
     ${flagged.length?`<div class="warn">Review ${flagged.join(', ')} before booking. The risk score flags activity for inspection. It is not a fraud probability.</div>`:''}
     <p>Approval records intent for this session only. No money moves and nobody is contacted.</p>
     ${approved?'':'<button class="primary" id="approve">Approve current plan</button>'}</div></div></div>
-    <details><summary>How we calculate these plans ⌄</summary><p>Saved plans use the Python optimizer and 1,500 simulations with a 0.45 topic shock setting. Other budgets and swaps use a simpler browser search based on scores and available posts. Adjusting the view target changes the benchmark. The allocation maximizes the planning score independently of that target. All results are estimates.</p></details>`;
+    <details><summary>How we calculate these plans ⌄</summary><p>Every budget uses the same creator scores and constraints. We compare alternative bookings on shared development simulations, then check them on 1,500 separate trials with a 0.45 topic shock setting. Mean views and the middle 80% range come from those trials. The target changes how we measure success. Extra budget can change the mix of creators and does not guarantee more views.</p></details>`;
   window.scrollTo(0,0);
   if(approved){
     add('downloads','Print / save PDF',()=>window.print());
     add('downloads','Download record',()=>{
-      const record={approved,campaign:labels[key],target,budget:p.budget,spend:spend(p),views:total(p),range,
+      const record={approved,campaign:labels[key],target,budget:p.budget,spend:spend(p),views:p.mean,range,
         exclusions:p.exclude.map(i=>people[i].name),bookings:rows.map(([i,n])=>({name:people[i].name,posts:n,amount:n*people[i].price,audit:reasons(i,p)}))};
       const a=document.createElement('a');
       a.href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));
