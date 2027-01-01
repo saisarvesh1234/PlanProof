@@ -4,35 +4,14 @@ import csv
 import gzip
 import hashlib
 import json
-import urllib.request
 from datetime import date
 from pathlib import Path
 
+from planproof.downloads import ZENODO, pilot_sources
+
 root = Path("data")
 root.mkdir(exist_ok=True)
-url = "https://zenodo.org/records/4650046/files/"
-
-
-def download(filename, key, size=None):
-    path = root / key
-    if not path.exists():
-        req = urllib.request.Request(
-            url + filename, headers={"Range": f"bytes=0-{size - 1}"} if size else {}
-        )
-        with urllib.request.urlopen(req, timeout=180) as response:
-            data = response.read(size or 7000000)
-        if size and len(data) != size:
-            raise RuntimeError("Incomplete range")
-        path.write_bytes(data)
-    return path
-
-
-channels = download("df_channels_en.tsv.gz", "channels.gz")
-videos = download("yt_metadata_en.jsonl.gz", "videos.gz", 104857600)
-assert (
-    hashlib.md5(channels.read_bytes()).hexdigest() == "aa4d90892aeaae40089b5825c87607c8"
-)
-assert videos.stat().st_size == 104857600
+channels, videos = pilot_sources()
 with gzip.open(channels, "rt", encoding="utf8") as f:
     followers = {
         row["channel"]: row["subscribers_cc"]
@@ -63,14 +42,16 @@ with gzip.open(videos) as f:
         pass  # Intentional range ends mid gzip member
 last = creator
 path = root / "pilot.csv"
-with path.open("w", encoding="utf8", newline="") as f:
+tmp = root / "pilot.csv.tmp"
+with tmp.open("w", encoding="utf8", newline="") as f:
     out = csv.writer(f)
     out.writerow(
         ["creator", "post", "date", "caption", "views", "followers", "snapshot"]
     )
     out.writerows(r for r in rows if r[0] != last)
+tmp.replace(path)
 meta = {
-    "source": url,
+    "source": ZENODO,
     "license": "CC BY 4.0",
     "retrieved": str(date.today()),
     "first_bytes": videos.stat().st_size,

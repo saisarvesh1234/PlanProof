@@ -4,17 +4,31 @@ Choose creators, decide how many posts to buy and see what could go wrong before
 
 [Beginner guide](#beginner-guide) | [Reports](#reports) | [Setup](#first-run-on-windows) | [Data](#public-data-and-limitations) | [How it works](#architecture-and-model-card) | [Hosting](#run-planproof-for-a-team) | [Handoff](#delivery-guide)
 
+## Start the public demo on Windows
+
+Install 64-bit Python 3.11–3.13 (tested with 3.13). Extract the repository ZIP or clone it. Open PowerShell in the folder containing this file and run
+
+~~~powershell
+.\run_demo.bat
+~~~
+
+Keep the terminal open. The first run needs internet and several minutes for setup. It creates a virtual environment, installs dependencies, downloads the YouNiverse sample from Zenodo, trains the development models and downloads Qwen2.5 0.5B Instruct Q4_K_M from Hugging Face. Allow about **875 MiB for data and weights**, plus Python packages and working space. Files are checked against pinned SHA-256 hashes. Subsequent launches reuse the local data, models and packages.
+
+Once the server is ready, open [PlanProof on port 8502](http://127.0.0.1:8502). Look for **Public pilot**, **Influencer Intel v3** on **Latest**, and **Qwen 0.5B** under **Reasoning**. No API key is required. The launcher runs development checks only. It never starts the official evaluation.
+
+For a smaller synthetic demo use `.\run_demo.bat --demo` and open [port 8501](http://127.0.0.1:8501). This skips the public data and Qwen downloads.
+
 ## Reproduce the public forecast
 
-Use a fresh checkout with Python 3.11 to 3.13. Install the dependencies in requirements.txt, then run the following command with the environment's Python interpreter. It downloads the public YouNiverse sample, runs the development evaluation and rebuilds the v3 comparison. Allow about 406 MiB for the archive input plus working space. The script refuses to overwrite a previous competition run.
+For the **full development replay**, use a separate fresh checkout with Python 3.11 to 3.13. Install the dependencies in requirements.txt, then run the following command with the environment's Python interpreter. It downloads the public YouNiverse sample, runs the development evaluation and rebuilds the v3 comparison. Allow about 406 MiB for the archive input plus working space. The script refuses to overwrite existing data or runs. Skip it for the interactive demo.
 
 ```powershell
 .\.venv\Scripts\python.exe reproduce_public.py
 ```
 
-The public dashboard uses v3 on the latest planning date once training finishes. Run `.\run_demo.bat --public` and try “Promote a gaming headset for 7 lakh. Target 1 million views. Include esports. Avoid violent and adult content.” Then ask “I don't like the most expensive creator. Replace them without increasing my budget.” The preview holds the other bookings fixed. The dashboard starts at 0.45 topic shock. The research and CLI default remains 0.32.
+On the public dashboard, try “Promote a gaming headset for 7 lakh. Target 1 million views. Include esports. Avoid violent and adult content.” Then ask “I don't like the most expensive creator. Replace them without increasing my budget.” The preview holds the other bookings fixed. The dashboard starts at 0.45 topic shock. The research and CLI default remains 0.32.
 
-[Development evidence](evidence) contains aggregate results, configuration hashes and the selection rule. The 100-post Qwen comparison requires a separate local model. Read the instructions below for that optional comparison. Model binaries, individual predictions, creator metadata and campaign histories stay local. Use the data only for this challenge. No official scores appear in the development evidence.
+[Development evidence](evidence) contains aggregate results, configuration hashes and the selection rule. The 100-post Qwen comparison is a separate experiment using the local model. Read the instructions below for that optional comparison. Model binaries, individual predictions, creator metadata and campaign histories stay local. Use the data only for this challenge. No official scores appear in the development evidence.
 
 ## Beginner guide
 
@@ -26,8 +40,8 @@ The public dashboard uses v3 on the latest planning date once training finishes.
    .\run_demo.bat
    ```
 
-2. Open [the campaign studio](http://127.0.0.1:8501). Choose **Limited mode** for this walkthrough. The planner still forecasts views and simulates risks. Both modes accept campaign sentences. **Qwen 0.5B** adds local interpretation and conflict review.
-3. Pick **Daily sunscreen**. Keep the ₹10,00,000 budget, 10,00,000 target views and suggested topics. Click **Build spending plan**.
+2. Open [the campaign studio](http://127.0.0.1:8502). Keep **Qwen 0.5B** selected for local interpretation and conflict review. **Limited mode** also accepts campaign sentences and keeps the forecast and risk simulator available.
+3. Pick **Gaming headset**. Keep the ₹10,00,000 budget, 10,00,000 target views and suggested topics. Click **Build spending plan**.
 4. In **Allocation**, look for the largest expense and check whether many creators cover the same topic. Under **Decision evidence**, select a creator to compare their usual views with the forecast and review warnings.
 5. Open **Stress & repair**. Check the chance of reaching your target and how many views you might lose in a bad week. A missed post still costs its full price.
 6. Type `Cut the budget to 6 lakh` and click **Apply or explain**. Compare the versions. At 35% of the new budget, one creator can receive at most ₹2,10,000. A ₹3,00,000 post no longer fits.
@@ -71,7 +85,7 @@ A repair changes the creator mix. It must improve the average of the worst tenth
 
 ## Plan, challenge and replay a campaign
 
-Run `.\run_demo.bat --public` from PowerShell in this project for public data. Use `.\run_demo.bat` for fictional creators. A fresh checkout needs the public pilot setup below before public mode can run. The expansion is optional.
+Run `.\run_demo.bat` in PowerShell for the public pilot. Use `.\run_demo.bat --demo` for synthetic data. Public creator names and avatars are fictional aliases.
 
 1. Try **Launch SPF 50 and skincare for students with 4 lakh. Avoid medical claims.** Choose **Plan from my sentence**. The rule parser works offline. When no topic matches, Qwen 0.5B can suggest topics for you to review. Choose **Use these suggested topics** or select topics manually in settings. The model also reviews up to three conflicts per plan. Remaining disagreements receive a rule-based discount. Verify the saved amount, topics and exclusions. Audience and sales intent describe the request. The available data supports view forecasts only.
 2. If the pool is too small, check the counts before and after the creator limits. Related topics require a separate click. To specify exact fields instead, expand **Adjust budget, topics and stress settings** and choose **Build spending plan**. Prices, budget and the 35% cap can still make a plan infeasible.
@@ -83,7 +97,7 @@ Run `.\run_demo.bat --public` from PowerShell in this project for public data. U
 
 ### Influencer Intel v3 for the latest public window
 
-New plans on **Public pilot / Latest** use the selected local model in `runs/experiments/forecast-v3/` when the model, input hashes and selection record match. Look for **Influencer Intel v3** in the sidebar. Historical replay, previously saved v2 plans, the three-post model, the synthetic demo and the guarded evaluation keep their original forecasters. Keep the model files local. A fresh copy without the experiment uses v2 until you rebuild the experiment.
+New plans on **Public pilot / Latest** use the selected local model in `runs/experiments/forecast-v3/` when the model, input hashes and selection record match. Look for **Influencer Intel v3** in the sidebar. Historical replay, previously saved v2 plans, the three-post model, the synthetic demo and the guarded evaluation keep their original forecasters. Keep the model files local. The launcher prepares this experiment automatically. The original model remains the fallback if v3 fails the predeclared checks.
 
 The fixed pilot provided 156,874 training examples. The separate YouNiverse expansion added 177,680 eligible targets from 2,049 creators, for 334,554 total. The training cutoff was 14 April 2019. We allowed results only after seven days, excluded the reserved pilot creators and retained the same 13,064 pilot calibration targets from 21 April through 2 June. The recent ten-post median remains the reference. Version 3 summarizes up to 60 available posts using 43 features, including variation, recent activity and weekday patterns. It weights the longer-history absolute-error predictor at 80% and the nine-feature predictor at 20%. Qwen 0.5B remains unchanged.
 
@@ -102,7 +116,7 @@ The reduction from v2 was 1.91% in mean absolute error on log(1 + views). The pa
 
 For a downstream check, we held the date, 211 eligible creators, rates, strategy and risk settings fixed. The brief asked for a gaming headset with INR 7 lakh, ten million views, smaller esports creators, at most one popular creator, no betting and no other promotions. With deterministic conflict handling, v3 changed 209 rounded forecasts and nine creators' post counts. The plan went from 51 posts across 19 creators to 40 posts across 16 creators. Both spent INR 6,96,000. No later outcomes were read for this check. This demonstrates that the forecast affects purchases. It does not establish higher campaign returns.
 
-After preparing the public pilot and running `.\.venv\Scripts\python.exe -m planproof.discovery --full` as described below, run these commands from the project folder. Training is local and needs no extra packages. The optional second command uses the local Qwen server on 100 sampled development posts. It sends only numerical history, date and derived features over loopback.
+The default launcher already prepares v3. For manual training in a separate checkout, after preparing the public pilot and running `.\.venv\Scripts\python.exe -m planproof.discovery --full` as described below, run these commands from the project folder. Training is local and needs no extra packages. The optional second command uses the local Qwen server on 100 sampled development posts. It sends only numerical history, date and derived features over loopback.
 
 ```powershell
 .\.venv\Scripts\python.exe -m planproof.forecast_trial
@@ -270,16 +284,16 @@ Install 64-bit Python 3.11 to 3.13. Run the launcher from PowerShell in this dir
 .\run_demo.bat
 ~~~
 
-Use .\run_demo.bat --public to open the prepared public pilot on port 8502. The default synthetic studio uses 8501. If Qwen weights are present but the CPU binding is missing, the launcher attempts to restore it. A fresh checkout needs the optional weight download described below.
+`.\run_demo.bat --public` is an alias for the default. The public pilot uses port 8502. Use `.\run_demo.bat --demo` on port 8501 for synthetic data. To change the dashboard port, append `--server.port=8510`.
 
-The launcher repairs a missing or moved Python environment, installs the core requirements when their file changes and starts Streamlit. If you already installed the local Qwen 0.5B weights and llama-cpp-python binding, it reuses a running server or starts one for this session. Stop with Ctrl+C. The launcher leaves independently started model servers running. If moving between Python versions or operating systems, use a fresh virtual environment.
+The launcher installs the core requirements in .venv, verifies the public inputs, trains missing models and starts Streamlit. It reuses an active local model server or installs the CPU binding and starts Qwen for this session. Stop with Ctrl+C. Independently started servers stay running. Use a fresh environment when switching operating systems or Python versions.
 
-Open http://127.0.0.1:8501. Choose Daily sunscreen and Build spending plan. Inspect the allocation and the lower tail in Stress & repair, then ask about an eligible creator ID or enter "Cut the budget to 6 lakh". Only the latest stored version can be approved. Approval records a decision locally. Limited mode runs without model weights or an API key.
+If a download fails, check your connection and rerun the same command. Completed downloads are reused. A public setup error stops startup with a message. If only Qwen or its CPU binding fails, the public dashboard opens in Limited mode. See the manual setup below.
 
 For a hosted team workspace use [the deployment guide](#run-planproof-for-a-team). Never reverse proxy the single-user local launcher.
 
 ## Public pilot
-YouNiverse v1.1 is a public research archive. Read [the data notes](#public-data-and-limitations) before use. The importer downloads about 106 MiB on first use, then reuses local files. Data and names stay outside Git. No API key or scraping. Use only permitted material.
+YouNiverse v1.1 is a public research archive. Read [the data notes](#public-data-and-limitations) before use. The following optional manual steps build just the original pilot in a separate checkout. The importer downloads about 106 MiB on first use, then reuses local files. Data and names stay outside Git. No API key or scraping. Use only permitted material.
 
 ```powershell
 .\.venv\Scripts\python.exe import_youniverse.py
@@ -289,10 +303,10 @@ $env:PLANPROOF_CSV = 'data/pilot.csv'
 .\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8502
 ```
 
-Start the demo from a fresh terminal without PLANPROOF_CSV. The pilot uses the gaming headset brief by default. It has limited topic matches. Try the full structured three-topic brief if a narrow natural-language request is infeasible. The latest planning date is the start of the protected period. Both earlier replay windows use only development history. Use a separate checkout for other datasets. Changing data under the same lock is rejected. For a different permitted CSV, follow schema.csv or pass --mapping mapping.json to CLI import and training. Use canonical headers for the UI. All input times are normalized to UTC calendar days.
+For a custom dataset, set PLANPROOF_CSV to its path in a separate checkout. This bypasses the automatic public dataset setup. The pilot uses the gaming headset brief by default. It has limited topic matches. Try the full structured three-topic brief if a narrow natural-language request is infeasible. The latest planning date is the start of the protected period. Both earlier replay windows use only development history. Use a separate checkout for other datasets. Changing data under the same lock is rejected. For a different permitted CSV, follow schema.csv or pass --mapping mapping.json to CLI import and training. Use canonical headers for the UI. All input times are normalized to UTC calendar days.
 
-## Optional runtime language model
-The default local model is Qwen2.5-0.5B-Instruct Q4_K_M. In a fresh environment with Windows x64 Python 3.13, use the following commands from the root. Only run the optional setup below if the weights are missing. Select Refresh local models in the sidebar for immediate discovery.
+## Local language model troubleshooting
+The public launcher automatically downloads Qwen2.5-0.5B-Instruct Q4_K_M and installs its CPU binding. For manual recovery on Windows x64 with Python 3.13, use the commands below from the root. To supply your own weights, set PLANPROOF_GGUF to their path. Select Refresh local models in the sidebar to rediscover a running server.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu llama-cpp-python==0.3.18
@@ -443,7 +457,7 @@ Before sharing the URL, confirm sign-in, denied access for an unlisted account, 
 Use [the hosted deployment guide](#run-planproof-for-a-team) for OIDC sign-in, private per-user SQLite databases and TLS. Local mode is for a trusted single user.
 
 ### Two-minute video script
-- 0–20 seconds. Open the synthetic studio. “We have 10 lakh for daily sunscreen and must avoid medical claims.” Use the language model sentence button when running, or explicitly show the limited structured path with Daily sunscreen.
+- 0–20 seconds. Open the synthetic studio with `.\run_demo.bat --demo`. “We have 10 lakh for daily sunscreen and must avoid medical claims.” Use the language model sentence button when running, or explicitly show the limited structured path with Daily sunscreen.
 - 20–42. Show the spend, central range and allocation. Ask why a currently unselected ID was excluded. For the reproduced structured version use C183. Show its price, historical performance and competing risk evidence.
 - 42–70. Open Stress & repair. “All this spend can share a sunscreen shock. One trial in ten falls below P10. Missed posts still cost us.” Contrast the two paired distributions. Explain why a small improvement fails the threshold.
 - 70–96. Type “Cut the budget to ₹6,00,000”. Show the ₹2,10,000 cap, disappearance of repeated high-price slots and the exclusion of ₹3,00,000 posts. Compare changed expectations.
@@ -460,6 +474,6 @@ OpenAI Codex assisted implementation, testing, debugging, source discovery and d
 
 ## Project status
 
-The release checks on Windows passed 231 automated tests, 108 synthetic campaigns, 2,400 planner decisions, 18 PDF checks and a local Qwen 0.5B integration run. Hosted sign-in and Linux deployment remain unverified. The 16-page EnCode v2 statement governs the competition. The guarded evaluation uses the frozen original pilot model. The v3 results cover development data alone.
+The original release checks on Windows passed 231 automated tests, 108 synthetic campaigns, 2,400 planner decisions, 18 PDF checks and a local Qwen 0.5B integration run. Hosted sign-in and Linux deployment remain unverified. The 16-page EnCode v2 statement governs the competition. The guarded evaluation uses the frozen original pilot model. The v3 results cover development data alone.
 
 The demonstration uses the real Streamlit dashboard with fictional creator names, assumed prices and deterministic conflict handling. Microsoft Zira narrates the video. ReportLab, Pillow, PDFium, Playwright, Chromium and FFmpeg support production and verification. OpenAI Codex assisted with code, testing, analysis, documentation and the submission materials.

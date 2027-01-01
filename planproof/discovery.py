@@ -106,6 +106,8 @@ def expand(blocks=1):
     import io
     import urllib.request
 
+    from .downloads import FULL_SHA, VIDEOS, fetch
+
     lock = json.loads(Path("runs/competition/split.json").read_text())
     if lock["fingerprint"] != PILOT or Path("runs/competition/final").exists():
         raise ValueError("Need the unsealed public pilot")
@@ -114,9 +116,11 @@ def expand(blocks=1):
     if digest(prefix) != json.loads(Path("data/source.json").read_text())["sha256"]:
         raise ValueError("Unexpected prefix")
     more = ROOT / "extra.gz.part"
-    url = "https://zenodo.org/records/4650046/files/yt_metadata_en.jsonl.gz?download=1"
+    url = VIDEOS + "?download=1"
     n = len(prefix)
-    if not more.exists() or more.stat().st_size < blocks * n:
+    if blocks == 3:
+        fetch(url, more, blocks * n, FULL_SHA, prefix=prefix, ranged=True)
+    elif not more.exists() or more.stat().st_size < blocks * n:
         req = urllib.request.Request(
             url, headers={"Range": f"bytes={n}-{(blocks + 1) * n - 1}"}
         )

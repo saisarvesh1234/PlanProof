@@ -46,19 +46,22 @@ def dependencies():
 def main():
     os.chdir(ROOT)
     args = sys.argv[1:]
-    if "--public" in args:
-        args.remove("--public")
-        source = os.getenv("PLANPROOF_CSV") or "data/pilot.csv"
-        if not Path(source).is_file():
-            raise SystemExit(
-                "Public data missing. Follow the public pilot steps in README.md."
-            )
-        os.environ["PLANPROOF_CSV"] = source
-        if not any(a.startswith("--server.port") for a in args):
-            args.append("--server.port=8502")
-    elif not os.getenv("PLANPROOF_CSV"):
-        os.environ.pop("PLANPROOF_CSV", None)
+    if "--demo" not in args and not os.getenv("PLANPROOF_CSV"):
+        print("PlanProof | Public pilot | Local AI", flush=True)
+        print(
+            "First setup downloads about 875 MiB plus packages and trains locally. Cached files are reused.",
+            flush=True,
+        )
     dependencies()
+    from planproof.bootstrap import configure
+    from planproof.downloads import qwen
+
+    try:
+        public = configure(args)
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        raise SystemExit(
+            f"Public setup failed: {exc}\nRetry run_demo.bat or use run_demo.bat --demo for synthetic data."
+        ) from exc
     from planproof.llm import models
     from planproof.runtime import weights
 
@@ -66,9 +69,20 @@ def main():
     try:
         active = models()
         path = weights()
-        if not active and path.is_file() and not importlib.util.find_spec("llama_cpp"):
+        if public and not active and not os.getenv("PLANPROOF_GGUF"):
+            try:
+                qwen(path)
+            except OSError as exc:
+                print(f"Qwen unavailable: {exc}. Retrying on next launch.", flush=True)
+                path = None
+        if (
+            not active
+            and path is not None
+            and path.is_file()
+            and not importlib.util.find_spec("llama_cpp")
+        ):
             print(
-                "Restoring the local CPU inference binding for the existing weights.",
+                "Installing the CPU runtime for Qwen 0.5B...",
                 flush=True,
             )
             install = subprocess.run(
@@ -89,7 +103,12 @@ def main():
                     "Qwen binding unavailable. See README.md for CPU setup.", flush=True
                 )
             importlib.invalidate_caches()
-        if not active and path.is_file() and importlib.util.find_spec("llama_cpp"):
+        if (
+            not active
+            and path is not None
+            and path.is_file()
+            and importlib.util.find_spec("llama_cpp")
+        ):
             print("Loading", path.name, flush=True)
             child = subprocess.Popen([PY, "-u", "local_model.py"])
             deadline = time.monotonic() + 60
