@@ -1,5 +1,13 @@
 # PlanProof
 
+**[Open the live PlanProof prototype](https://saisarvesh1234.github.io/PlanProof/)** · No sign-in required
+
+Try the headset brief, enter ₹7 lakh and ask why Hugo was left out. Replace the most expensive creator, apply the preview, then cut the budget to ₹6 lakh. Review the changes and approve or download the plan.
+
+The browser demo offers three campaigns. It uses saved development simulations for preset plans and a simpler score-per-rupee search for other amounts. Edits stay in the tab. Run the Windows app below for local Qwen, fresh simulations and the full optimizer. Regenerate the [browser data](docs/forecasts.json) with `python export_web.py` after preparing the public model.
+
+## Full dashboard
+
 Turn a campaign brief into a creator shortlist, a budget per creator and a range of expected views. Ask why someone was picked, change the plan, then approve and export it as CSV or PDF. Approval saves a local record. It never contacts creators or spends money.
 
 ## Run on Windows
@@ -41,10 +49,12 @@ Review the preview before applying it. **Decision evidence** shows how the agent
 
 Lower mean absolute error on log views is better. Compare models within each row.
 
-| Sample | v3 | Last 10 posts’ mean | Qwen 0.5B |
-| --- | ---: | ---: | ---: |
-| [19,757 later posts](evidence/result.json) | 0.996 | 1.352 | — |
-| [100 matched posts](evidence/qwen.json) | 1.006 | 1.458 | 1.432 |
+| Sample | Influencer Intel | Last 10 median | Last 10 mean | Qwen 0.5B |
+| --- | ---: | ---: | ---: | ---: |
+| [19,757 later posts](evidence/result.json) | 0.9961 | 1.0446 | 1.3524 | — |
+| [100 matched posts](evidence/qwen.json) | 1.0063 | 1.0498 | 1.4577 | 1.4322 |
+
+On later posts the model reduced log error by **4.6% against the median** and **26.3% against the mean**, using unrounded scores.
 
 The 80% range covered **78.98%** of later posts. In a [separate five-date replay](evidence/development.json) using the earlier forecaster, the planner’s picks received 228.8 million views versus 217.3 million for follower ranking and 234.3 million for the optimizer without agents. The dates overlap.
 

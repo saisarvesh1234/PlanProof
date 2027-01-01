@@ -252,3 +252,29 @@ def test_swap_counts_all_posts_and_protects_unused_budget(case):
     # C4 is affordable under the campaign budget but would raise current spend.
     with pytest.raises(ValueError, match="current spend"):
         converse(plan, "Replace the most expensive creator", m)
+
+
+@pytest.mark.parametrize("focus", ["price", "unknown", None])
+def test_price_question_uses_checked_amounts(case, focus):
+    from planproof.advisor import explain
+    from planproof.reports import inr
+
+    class LocalFocus:
+        model = "Qwen2.5-0.5B-Instruct"
+
+        def ask(self, instruction, question, schema):
+            assert "price" in schema["focus"]["enum"]
+            if focus is None:
+                raise OSError("offline")
+            return {"focus": focus, "price": 99999999}
+
+    p, m = case
+    cap = p.brief.budget * 35 // 100
+    c = next(c for c in p.pool if c.creator not in p.chosen.posts)
+    c = c.model_copy(update={"price": cap + 55000})
+    reply = explain(
+        p, c, m, "Why not this creator? Is the price too high?", LocalFocus()
+    )
+    assert inr(cap) in reply.text and inr(55000) in reply.text
+    assert inr(c.price) in reply.text and "99999999" not in reply.text
+    assert ("Qwen 0.5B identified price" in reply.text) == (focus == "price")

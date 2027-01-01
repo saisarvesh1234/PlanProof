@@ -1,3 +1,4 @@
-your-host.example {
+# Optional self-hosted Streamlit server. Set PLANPROOF_DOMAIN to your DNS name.
+{$PLANPROOF_DOMAIN:localhost} {
     reverse_proxy 127.0.0.1:8501
 }

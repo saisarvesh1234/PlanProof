@@ -292,16 +292,50 @@ def explain(p, c, m, question, llm):
         "trust": f"Audit risk {c.audit.risk:.2f} out of 1",
         "price": f"{inr(c.price)} per post",
     }
-    focus = "price" if "cost" in question or "price" in question else "forecast"
+    focus = (
+        "price"
+        if re.search(r"\b(cost|price|fee|afford|expensive)\b", question, re.IGNORECASE)
+        else "forecast"
+    )
+    attribution = ""
     if llm:
         try:
-            result = llm.interpret(question, [cid])
-            if result.get("focus") in facts and result.get("creator") == cid:
+            # The creator and action have already been resolved. Only ask for
+            # the evidence to lead with. Never let generated text supply figures.
+            result = llm.ask(
+                "What is the user asking about? Choose price for fees, affordability or cost, "
+                "trust for reliability, and forecast for expected views or reach. "
+                "Choose general for an unclear question.",
+                question.replace(cid, "this creator"),
+                {"focus": {"enum": ["price", "trust", "forecast", "general"]}},
+            )
+            if result.get("focus") in facts:
                 focus = result["focus"]
+                label = {"price": "price", "trust": "reliability", "forecast": "reach"}[
+                    focus
+                ]
+                name = (
+                    "Qwen 0.5B"
+                    if getattr(llm, "model", "").startswith("Qwen2.5-0.5B")
+                    else "Local model"
+                )
+                attribution = f"{name} identified {label} as the focus. "
         except (OSError, TypeError, ValueError, KeyError, AttributeError):
             pass
+    if (
+        not selected
+        and cid not in p.brief.exclude
+        and c.price * 100 > 35 * p.brief.budget
+    ):
+        cap = p.brief.budget * 35 // 100
+        return Reply(
+            f"{attribution}{cid} charges {inr(c.price)} per post at our simulated rate. "
+            f"Your 35% cap is {inr(cap)} per creator. One post would exceed it by {inr(c.price - cap)}.",
+            cid,
+        )
     note = (
-        reason
+        attribution
+        + reason
         + " "
         + " / ".join([facts.pop(focus), *facts.values()])
         + ". "
@@ -445,6 +479,15 @@ def booking_request(p, s, m, focus):
         f"({count} {'post' if count == 1 else 'posts'}). Other bookings stay the same. "
         f"{spend} Your budget stays at {inr(p.brief.budget)}."
     )
+    replacement = next(c for c in q.pool if c.creator == incoming)
+    if replacement.decision.action == "discount":
+        share = cost / p.brief.budget
+        note += (
+            f" {replacement.fit:.0%} of recent posts by {incoming} match the brief. "
+            f"Audit risk {replacement.audit.risk:.2f}/1 is a review score. "
+            f"The optimizer selected this plan after a 20% score cut. This booking uses {share:.1%} of your budget "
+            f"(35% cap). Check the flagged activity before booking."
+        )
     return Reply(note, cid, q)
 
 

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlanProof · Campaign studio</title>
+<link rel="stylesheet" href="styles.css">
+<header><a class="brand" href="./"><span>✓</span> PlanProof</a>
+<nav><a href="https://github.com/saisarvesh1234/PlanProof">Full project ↗</a> <button id="reset" hidden>New brief</button></nav></header>
+<main>
+<section id="intro">
+<div class="kicker">Campaign studio &nbsp; / &nbsp; Browser demo</div>
+<h1>What are you launching?</h1>
+<p>Start with a rough idea. We’ll turn it into a creator shortlist and a spending plan.</p>
+<form id="start" class="panel">
+<label for="goal">Your campaign goal</label>
+<textarea id="goal" rows="3" required>We're launching a gaming headset and have some budget.</textarea>
+<div id="examples" class="row"></div>
+<div id="limits" hidden>
+<h2 id="clarify"></h2>
+<p id="filters"></p>
+<div class="row"><label>Budget in rupees<input id="money" inputmode="numeric" placeholder="₹7,00,000"></label>
+<label>Target views<input id="target" inputmode="numeric" value="1,000,000"></label></div>
+<div id="amounts" class="row"></div>
+</div>
+<div id="notice" role="status">Loading creator forecasts…</div>
+<button class="primary" id="next" disabled>Continue →</button>
+</form>
+</section>
+<section id="studio" hidden></section>
+<footer>Browser prototype · Three preset briefs with adjustable spending limits and view targets. Uses saved development forecasts, fictional names and simulated prices. Your edits stay in this tab. Run the full project for local Qwen and new forecasts.<br>
+Derived from <a href="https://zenodo.org/records/4650046">YouNiverse v1.1</a> by M. Horta Ribeiro and R. West under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Historical snapshot counts may include later views.</footer>
+</main>
+<script src="app.js"></script>
+</html>
