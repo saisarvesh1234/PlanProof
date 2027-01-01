@@ -74,4 +74,4 @@ See `runs/competition/scores-v2.json` and `runs/experiments/forecast-v3/result.j
 
 For tests, install `requirements-dev.txt` and run `.\.venv\Scripts\python.exe -m pytest -q`.
 
-**AI disclosure.** OpenAI Codex assisted with development, debugging, testing and documentation. Qwen 0.5B runs locally in the app.
+
