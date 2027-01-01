@@ -1,0 +1,13 @@
+{
+  "model": "Qwen2.5-0.5B-Instruct-Q4_K_M",
+  "candidate_sha256": "604fd3d9e4cd4b8c5d75a8b3fe36f19b3d35d20c5f3e6fbf5cad76d21028c230",
+  "attempted": 100,
+  "n": 100,
+  "mae": {
+    "qwen": 1.4321773696955873,
+    "candidate": 1.006348913578656,
+    "current": 1.0065016894913013,
+    "mean10": 1.4577072258526058,
+    "median10": 1.0498272565517033
+  }
+}

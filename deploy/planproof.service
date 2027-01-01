@@ -1,0 +1,27 @@
+[Unit]
+Description=PlanProof campaign studio
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=planproof
+Group=planproof
+WorkingDirectory=/opt/planproof
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=OMP_NUM_THREADS=1
+Environment=OPENBLAS_NUM_THREADS=1
+Environment=HOME=/var/lib/planproof
+Environment=PLANPROOF_HISTORY=/var/lib/planproof/users
+StateDirectory=planproof
+UMask=0077
+ExecStart=/opt/planproof/.venv/bin/python /opt/planproof/host.py
+Restart=on-failure
+RestartSec=5
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/planproof/runs /var/lib/planproof
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,57 @@
+{
+  "stage": "tuning",
+  "trend_mean": {
+    "hits": 5.0,
+    "previous": 1.6,
+    "random": 2.0
+  },
+  "audit": {
+    "audit": {
+      "spike": 10,
+      "gap": 29,
+      "switch": 80,
+      "total": 119
+    },
+    "baseline": {
+      "spike": 18,
+      "gap": 10,
+      "switch": 25,
+      "total": 53
+    },
+    "planted": {
+      "spike": 60,
+      "gap": 60,
+      "switch": 80,
+      "total": 200
+    }
+  },
+  "replay": {
+    "mix": 228805979,
+    "dominant": 233191338,
+    "followers": 217292851,
+    "agent_free": 234309515,
+    "delta": -4385359
+  },
+  "comparators_by_date": {
+    "2019-06-09": {
+      "baseline": 107909156,
+      "followers": 106732854
+    },
+    "2019-06-16": {
+      "baseline": 109221852,
+      "followers": 106715172
+    },
+    "2019-06-23": {
+      "baseline": 8448785,
+      "followers": 1646462
+    },
+    "2019-06-30": {
+      "baseline": 6977945,
+      "followers": 549245
+    },
+    "2019-07-07": {
+      "baseline": 1751777,
+      "followers": 1649118
+    }
+  }
+}

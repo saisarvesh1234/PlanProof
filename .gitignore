@@ -1,0 +1,28 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.gguf
+runs/
+data/
+*.sqlite*
+*.pkl
+*.log
+*.pdf
+!reports/*.pdf
+!.gitkeep
+
+# Local archives can contain raw evidence, attached files and historical reports.
+reports/*
+!reports/PlanProof-Topic-Mix.csv
+final report/
+*.bundle
+*.zip
+*.wav
+*.mp4
+*.key
+*.pem
