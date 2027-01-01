@@ -1,21 +1,37 @@
-"""Export only fictional aliases and derived planning figures for the public web demo.
+"""Export anonymous, derived development scenarios for the browser planner.
 
-Run after the Windows public dashboard has prepared the development workspace:
-python export_web.py
+Run python export_web.py after preparing the public dashboard model.
+Each binary contains little-endian float32 views in bank, creator, slot, trial
+order. No post histories, raw channel identifiers or model weights are included.
 """
 
 import json
+import re
+from hashlib import sha256
 from pathlib import Path
 
-from planproof.advisor import recovery
+import numpy as np
+
 from planproof.agents import candidates, eligible
-from planproof.decisions import replan
 from planproof.discovery import enrich
 from planproof.forecast_trial import dashboard_model
 from planproof.identities import Directory
 from planproof.pipeline import SAMPLES, setup
-from planproof.simulation import assemble
+from planproof.simulation import Bank
 from planproof.types import Assumptions
+
+
+def scenarios(pool, errors, assumptions):
+    rows = []
+    for phase in ("development", "confirmation"):
+        bank = Bank(assumptions, errors, phase)
+        for c in pool:
+            for slot in range(3):
+                rows.append(bank.slot(c, slot))
+    views = np.asarray(rows, dtype="<f4")
+    if not np.isfinite(views).all() or np.any(views < 0):
+        raise ValueError("Invalid simulation output")
+    return views.tobytes()
 
 
 def main():
@@ -28,7 +44,10 @@ def main():
         raise SystemExit("Prepare the public forecast before exporting.")
     frame = enrich(data, model["lock"])
     names = Directory(frame.creator.unique())
+    assumptions = Assumptions(shock=0.45)
     public = {}
+    output = Path("docs")
+    output.mkdir(exist_ok=True)
     for key, brief in [
         (
             "gaming",
@@ -38,98 +57,38 @@ def main():
         ("snack", SAMPLES[2]),
     ]:
         pool = candidates(eligible(frame, day, brief), frame, day, brief, model)
-        # All IDs below are positions in the exported demo, never channel IDs.
-        ranks = {c.creator: i for i, c in enumerate(pool)}
-
-        def pack(plan, ranks=ranks):
-            stats = plan.stats
-            return {
-                "orders": [[ranks[c], k] for c, k in plan.chosen.posts.items()],
-                "mean": round(stats.mean),
-                "p10": round(stats.p10),
-                "p90": round(stats.p90),
-                "hits": sum(v >= 1000000 for v in stats.totals),
-                "quantiles": [round(v) for v in sorted(stats.totals)[7::15]],
-            }
-
         cards = [
             {
                 "name": names.name(c.creator),
                 "price": c.price,
                 "topic": c.topic,
                 "fit": round(c.fit, 2),
-                "trend": round(c.trend, 3),
                 "risk": round(c.audit.risk, 2),
                 "flag": c.audit.flags[:3],
-                "score": round(c.score, 2),
-                "delivery": [round(e, 3) for e in c.delivery],
-                "views": round(c.forecast.central),
-                "low": round(c.forecast.low),
-                "high": round(c.forecast.high),
+                "score": c.score,
+                "delivery": list(c.delivery),
+                "views": c.forecast.central,
+                "low": c.forecast.low,
                 "action": c.decision.action,
             }
             for c in pool
         ]
-        saved = {}
-        revisions = {}
-        for budget in [
-            700000,
-            600000,
-            400000,
-            1000000,
-            500000,
-            800000,
-            560000,
-            300000,
-            200000,
-            900000,
-            1200000,
-        ]:
-            task = brief.model_copy(update={"budget": budget})
-            try:
-                plan = assemble(pool, day, task, model, Assumptions(shock=0.45), [])
-            except ValueError:
-                continue
-            saved[str(budget)] = pack(plan)
-            largest = max(
-                plan.chosen.posts,
-                key=lambda i: plan.chosen.posts[i] * pool[ranks[i]].price,
-            )
-            try:
-                swap = recovery(plan, model, largest, swap=True)
-                saved[str(budget)]["swap"] = [ranks[largest], pack(swap)]
-                if budget == 700000:
-                    revised = replan(
-                        swap, swap.brief.model_copy(update={"budget": 600000}), model
-                    )
-                    revisions[f"600000-{ranks[largest]}"] = pack(revised)
-            except ValueError:
-                pass
-            print(
-                key,
-                budget,
-                len(pool),
-                plan.chosen.spend,
-                round(plan.stats.mean),
-                flush=True,
-            )
+        block = scenarios(pool, model["errors"], assumptions)
+        (output / f"{key}.bin").write_bytes(block)
         public[key] = {
             "creators": cards,
-            "plans": saved,
-            "revisions": revisions,
             "topics": brief.topics,
             "avoid": brief.avoid,
+            "trials": assumptions.n,
+            "version": sha256(block).hexdigest()[:12],
         }
-    raw = json.dumps(public, ensure_ascii=False, separators=(",", ":"))
-    import re
-
+        print(key, len(pool), len(block), flush=True)
+    raw = json.dumps(public, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     if re.search(
         r"\bP[0-9a-f]{12}\b|https?://|@|caption|followers|snapshot|user_id", raw
     ):
         raise ValueError("Unexpected private fields")
-    path = Path("docs/forecasts.json")
-    path.parent.mkdir(exist_ok=True)
-    path.write_text(raw, encoding="utf8")
+    (output / "forecasts.json").write_text(raw, encoding="utf8")
 
 
 if __name__ == "__main__":
