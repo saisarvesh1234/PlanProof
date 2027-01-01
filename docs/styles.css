@@ -8,6 +8,10 @@ header{background:white;border-bottom:1px solid var(--line);padding:16px 6%}
 .brand{font-size:29px;text-decoration:none;color:var(--ink)}
 .brand span,i{display:inline-grid;place-items:center;background:var(--teal);color:white;width:36px;height:36px;border-radius:50%;font:700 17px Arial}
 a{color:var(--teal);font-weight:600}
+.demo-notice{display:flex;justify-content:center;align-items:flex-start;gap:10px;padding:13px 4%;background:#fff1d9;border-bottom:1px solid #ecc889;color:#69330a;font-size:16px}
+.demo-notice span{flex:none;width:22px;height:22px;margin-top:1px;border-radius:50%;background:#934509;color:white;text-align:center;font-weight:700;line-height:22px}
+.demo-notice a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.demo-notice a:hover,.demo-notice a:focus-visible{color:var(--teal)}
 main{max-width:1180px;width:92%;margin:auto;padding:40px 0}
 #intro{max-width:800px;margin:3vh auto}
 h1{font-size:clamp(40px,5vw,66px);margin:14px 0}
@@ -46,4 +50,4 @@ aside,.warn{background:var(--mint);padding:16px;border-radius:12px;margin:16px 0
 .warn{background:#fff1d9;color:#75380c}
 #reply:empty{display:none}
 @media(max-width:850px){.grid{display:block}main{padding-top:22px}.metrics{grid-template-columns:1fr 1fr}.metrics div:last-child{grid-column:1/-1}header{padding:12px 4%}.brand{font-size:23px}nav a{font-size:14px}.row{gap:8px}summary{gap:6px}body{font-size:16px}}
-@media print{header,footer,button{display:none}.grid{display:block}.metrics,.metrics small{background:white;color:#111}details{break-inside:avoid}main{padding:0;width:100%}}
+@media print{header,footer,button,.demo-notice{display:none}.grid{display:block}.metrics,.metrics small{background:white;color:#111}details{break-inside:avoid}main{padding:0;width:100%}}
