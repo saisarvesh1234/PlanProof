@@ -1,0 +1,278 @@
+{
+  "stage": "development replay",
+  "forecast": "604fd3d9e4cd4b8c5d75a8b3fe36f19b3d35d20c5f3e6fbf5cad76d21028c230",
+  "cohort": "Original pilot, excluding reserved creators",
+  "brief": {
+    "goal": "Promote a budget gaming headset without violent or adult content.",
+    "topics": [
+      "headset",
+      "gaming",
+      "audio"
+    ],
+    "avoid": [
+      "violent",
+      "adult"
+    ],
+    "strategy": "Balanced",
+    "include": [],
+    "exclude": [],
+    "prefer_small": false,
+    "limit_popular": false,
+    "exclusive_video": false,
+    "budget": 1000000,
+    "target": 1000000
+  },
+  "assumptions": {
+    "miss": 0.07,
+    "shock": 0.32,
+    "dependence": 0.5,
+    "n": 1500,
+    "seed": 27
+  },
+  "dates": {
+    "2019-06-09": {
+      "eligible": 64,
+      "results": {
+        "full": {
+          "views": 108211136,
+          "spend": 996000,
+          "posts": 8,
+          "creators": 6,
+          "changed_creators": 0
+        },
+        "followers": {
+          "views": 106732854,
+          "spend": 1000000,
+          "posts": 6,
+          "creators": 6,
+          "changed_creators": 10
+        },
+        "optimizer_only": {
+          "views": 107909156,
+          "spend": 996000,
+          "posts": 8,
+          "creators": 5,
+          "changed_creators": 4
+        },
+        "without_intel": {
+          "views": 108209648,
+          "spend": 996000,
+          "posts": 8,
+          "creators": 7,
+          "changed_creators": 2
+        },
+        "without_scout": {
+          "views": 107942522,
+          "spend": 996000,
+          "posts": 8,
+          "creators": 6,
+          "changed_creators": 2
+        },
+        "without_auditor": {
+          "views": 107998845,
+          "spend": 996000,
+          "posts": 8,
+          "creators": 6,
+          "changed_creators": 4
+        }
+      }
+    },
+    "2019-06-16": {
+      "eligible": 63,
+      "results": {
+        "full": {
+          "views": 107629034,
+          "spend": 1000000,
+          "posts": 6,
+          "creators": 5,
+          "changed_creators": 0
+        },
+        "followers": {
+          "views": 106715172,
+          "spend": 1000000,
+          "posts": 6,
+          "creators": 6,
+          "changed_creators": 9
+        },
+        "optimizer_only": {
+          "views": 109221852,
+          "spend": 996000,
+          "posts": 10,
+          "creators": 5,
+          "changed_creators": 4
+        },
+        "without_intel": {
+          "views": 109221852,
+          "spend": 996000,
+          "posts": 10,
+          "creators": 5,
+          "changed_creators": 4
+        },
+        "without_scout": {
+          "views": 107658276,
+          "spend": 1000000,
+          "posts": 6,
+          "creators": 5,
+          "changed_creators": 2
+        },
+        "without_auditor": {
+          "views": 107471908,
+          "spend": 1000000,
+          "posts": 8,
+          "creators": 5,
+          "changed_creators": 3
+        }
+      }
+    },
+    "2019-06-23": {
+      "eligible": 58,
+      "results": {
+        "full": {
+          "views": 8134692,
+          "spend": 1000000,
+          "posts": 8,
+          "creators": 5,
+          "changed_creators": 0
+        },
+        "followers": {
+          "views": 1646462,
+          "spend": 1000000,
+          "posts": 6,
+          "creators": 6,
+          "changed_creators": 9
+        },
+        "optimizer_only": {
+          "views": 8448785,
+          "spend": 1000000,
+          "posts": 16,
+          "creators": 9,
+          "changed_creators": 7
+        },
+        "without_intel": {
+          "views": 8495777,
+          "spend": 1000000,
+          "posts": 14,
+          "creators": 9,
+          "changed_creators": 8
+        },
+        "without_scout": {
+          "views": 8356697,
+          "spend": 996000,
+          "posts": 10,
+          "creators": 6,
+          "changed_creators": 5
+        },
+        "without_auditor": {
+          "views": 8328245,
+          "spend": 1000000,
+          "posts": 8,
+          "creators": 5,
+          "changed_creators": 2
+        }
+      }
+    },
+    "2019-06-30": {
+      "eligible": 60,
+      "results": {
+        "full": {
+          "views": 7131389,
+          "spend": 1000000,
+          "posts": 14,
+          "creators": 7,
+          "changed_creators": 0
+        },
+        "followers": {
+          "views": 549245,
+          "spend": 1000000,
+          "posts": 6,
+          "creators": 6,
+          "changed_creators": 10
+        },
+        "optimizer_only": {
+          "views": 6977945,
+          "spend": 992000,
+          "posts": 11,
+          "creators": 6,
+          "changed_creators": 4
+        },
+        "without_intel": {
+          "views": 7086893,
+          "spend": 1000000,
+          "posts": 14,
+          "creators": 7,
+          "changed_creators": 2
+        },
+        "without_scout": {
+          "views": 7131389,
+          "spend": 1000000,
+          "posts": 14,
+          "creators": 7,
+          "changed_creators": 0
+        },
+        "without_auditor": {
+          "views": 7219723,
+          "spend": 992000,
+          "posts": 11,
+          "creators": 7,
+          "changed_creators": 5
+        }
+      }
+    },
+    "2019-07-07": {
+      "eligible": 62,
+      "results": {
+        "full": {
+          "views": 1778099,
+          "spend": 1000000,
+          "posts": 14,
+          "creators": 7,
+          "changed_creators": 0
+        },
+        "followers": {
+          "views": 1649118,
+          "spend": 1000000,
+          "posts": 6,
+          "creators": 6,
+          "changed_creators": 10
+        },
+        "optimizer_only": {
+          "views": 1751777,
+          "spend": 992000,
+          "posts": 11,
+          "creators": 6,
+          "changed_creators": 4
+        },
+        "without_intel": {
+          "views": 1751777,
+          "spend": 992000,
+          "posts": 11,
+          "creators": 6,
+          "changed_creators": 4
+        },
+        "without_scout": {
+          "views": 1778099,
+          "spend": 1000000,
+          "posts": 14,
+          "creators": 7,
+          "changed_creators": 0
+        },
+        "without_auditor": {
+          "views": 1839782,
+          "spend": 992000,
+          "posts": 11,
+          "creators": 6,
+          "changed_creators": 4
+        }
+      }
+    }
+  },
+  "totals": {
+    "full": 232884350,
+    "followers": 217292851,
+    "optimizer_only": 234309515,
+    "without_intel": 234765947,
+    "without_scout": 232866983,
+    "without_auditor": 232858503
+  },
+  "limits": "Overlapping 28-day windows. Later snapshots and simulated fees. Historical organic views cannot establish sponsored lift. Model selected on development data."
+}

@@ -4,7 +4,7 @@
 
 Try the headset brief, enter ₹7 lakh and ask why Hugo was left out. Replace the most expensive creator, apply the preview, then cut the budget to ₹6 lakh. Review the changes and approve or download the plan.
 
-The browser demo offers three campaigns. Every budget uses the same browser optimizer, creator constraints and 1,500 confirmation trials. The selected campaign downloads anonymous simulated views (up to 7.6 MB). Edits stay in the tab. Run the Windows app below for local Qwen, fresh simulations and the full optimizer. Regenerate the [browser data](docs/forecasts.json) with `python export_web.py` after preparing the public model.
+Describe your product or choose from 60 topics. Review the matched topics and exclusions before building. Try “Who is the riskiest creator?”, “What if they fail?”, “How about ₹6 lakh?” or “Undo”. Every budget uses the same browser optimizer, creator constraints and 1,500 confirmation trials. Custom briefs load anonymous scenario files on demand. They use each creator’s main historical topic for shared shocks. Edits stay in the tab. Run the Windows app below for local Qwen, fresh simulations and the full optimizer. Regenerate the [browser data](docs/forecasts.json) with `python export_web.py` after preparing the public model.
 
 ## Full dashboard
 
@@ -56,7 +56,7 @@ Lower mean absolute error on log views is better. Compare models within each row
 
 On later posts the model reduced log error by **4.6% against the median** and **26.3% against the mean**, using unrounded scores.
 
-The 80% range covered **78.98%** of later posts. In a [separate five-date replay](evidence/development.json) using the earlier forecaster, the planner’s picks received 228.8 million views versus 217.3 million for follower ranking and 234.3 million for the optimizer without agents. The dates overlap.
+The 80% range covered **78.98%** of later posts. The [five-date development replay](evidence/campaign-v3.json) used the accepted dashboard forecast on the original pilot cohort. With ₹10 lakh per start and a 0.32 shock, PlanProof’s picks received **232.88M** historical views, **7.18% above** follower ranking (217.29M) and **0.61% below** the optimizer alone (234.31M). It beat both on three dates. The 28-day periods overlap. Replacing the trained forecast with the recent median while keeping the other agents gave 234.77M. These comparisons do not establish sponsored lift.
 
 **Data and limits.** We filtered [YouNiverse v1.1](https://zenodo.org/records/4650046) by Manoel Horta Ribeiro and Robert West ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), replaced creator identifiers and derived topics from titles. The sample is historical and partial. Views and subscriber counts came from later snapshots. Prices and campaigns are simulated.
 
@@ -70,8 +70,8 @@ python -m venv .venv
 .\.venv\Scripts\python.exe reproduce_public.py
 ~~~
 
+Run `python replay_latest.py` in that environment to refresh the five-date results after preparing the public forecast. The script refuses a missing or mismatched model. Use `python verify_pages.py` with Playwright and Chrome to check the browser demo.
+
 See `runs/competition/scores-v2.json` and `runs/experiments/forecast-v3/result.json`. For the optional 100-post comparison, keep the public dashboard running with Qwen connected and run `.\.venv\Scripts\python.exe -m planproof.forecast_trial --qwen` in a second terminal in that checkout.
 
 For tests, install `requirements-dev.txt` and run `.\.venv\Scripts\python.exe -m pytest -q`.
-
-

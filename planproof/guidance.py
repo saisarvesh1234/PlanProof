@@ -126,6 +126,11 @@ def conversation(v, m, llm, save, dirty, prior, db, x, people):
                 question = example
         with st.popover("More examples"):
             st.caption("Questions show a preview. Direct changes save a new version.")
+            st.write("How much budget is left?")
+            st.write("Who has the highest audit risk?")
+            st.write("What if they miss delivery?")
+            st.write("How about ₹6.5 lakh?")
+            st.write("What changed?")
             st.write("Who is our most important creator?")
             st.write("What if they fail?")
             st.write("Replace them with someone safer")
@@ -141,11 +146,7 @@ def conversation(v, m, llm, save, dirty, prior, db, x, people):
         thread.pop("preview", None)
         try:
             with st.spinner("Checking your request against the saved plan"):
-                old = (
-                    db.get(prior).plan
-                    if prior and "previous budget" in question.lower()
-                    else None
-                )
+                old = db.get(prior).plan if prior else None
                 reply = converse(
                     p, people.resolve(question, p.pool), m, llm, thread["focus"], old
                 )

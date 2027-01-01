@@ -278,3 +278,46 @@ def test_price_question_uses_checked_amounts(case, focus):
     assert inr(cap) in reply.text and inr(55000) in reply.text
     assert inr(c.price) in reply.text and "99999999" not in reply.text
     assert ("Qwen 0.5B identified price" in reply.text) == (focus == "price")
+
+
+@pytest.mark.parametrize(
+    "product,topic",
+    [
+        ("smartwatch", "gadgets"),
+        ("air fryer", "cooking"),
+        ("UPI payment app", "finance"),
+        ("online language course", "education"),
+        ("electric scooter", "gadgets"),
+        ("perfume", "beauty"),
+    ],
+)
+def test_product_brief(product, topic):
+    b = read_goal(
+        f"Launch a {product} for college students aged 18-25 with ₹6.5 lakh. Target 1 million views. Prefer trustworthy creators.",
+        100,
+        {},
+    )
+    assert topic in b.topics
+    if topic != "education":
+        assert "education" not in b.topics
+    assert b.budget == 650000 and b.target == 1000000 and b.strategy == "Conservative"
+
+
+def test_followups_keep_verified_context(case):
+    p, m = case
+
+    def ask(text, **kwargs):
+        return converse(p, text, m, **kwargs)
+
+    answer = ask("How much budget is left?")
+    assert "Remaining" in answer.text and answer.update is None
+    risk = ask("Who has the highest audit risk?")
+    assert risk.creator in p.chosen.posts and "fraud probability" in risk.text
+    assert ask("How much do they charge?", focus=risk.creator).creator == risk.creator
+    hypothetical = ask("How about ₹6.5 lakh?")
+    assert hypothetical.preview.brief.budget == 650000 and hypothetical.update is None
+    assert "previous" in ask("What changed?", previous=hypothetical.preview).text
+    assert "first version" in ask("What changed?").text
+    assert ask("Can we still hit the goal?").text == summary(p)
+    assert ask("Cut it by 10%").update.budget == round(p.brief.budget * 0.9)
+    assert ask("Switch to smartwatches").update.topics == ["gadgets"]

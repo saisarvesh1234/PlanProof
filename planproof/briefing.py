@@ -178,13 +178,13 @@ def _parts(text):
     return text[:start] + "the view goal" + text[end:], value
 
 
-SAFER = r"\b(?:safer|conservative|reduce risk|lower risk|play it safe|less risky|prioritize safety)\b"
+SAFER = r"\b(?:safer|conservative|reduce risk|lower risk|play it safe|less risky|prioriti[sz]e safety|trustworthy|reliable creators?|reliability over reach|safety over reach|trust over reach|low risk|risk[ -]averse|sacrifice (?:some )?reach for (?:safety|reliability))\b"
 SMALL = r"\b(?:small(?:er)?|micro|nano)[ -]+(?:(?:esports|gaming|beauty|fitness|tech|travel|food|fashion|skincare|sports)[ -]+)?(?:creators?|influencers?|accounts?)\b"
 
 
 def preferences(text):
     if re.search(
-        r"\b(?:not|avoid|no|don't use|do not use)\s+(?:a\s+)?(?:balanced|growth|conservative|safer)\b",
+        r"\b(?:not|avoid|no|don't use|do not use)\s+(?:a\s+)?(?:balanced|growth|conservative|safer|trustworthy|reliable|low risk)\b",
         text,
         re.IGNORECASE,
     ):
@@ -261,7 +261,8 @@ def booking_terms(language):
 
 
 def _topics(language):
-    from .discovery import audience_request, tags
+    from .discovery import audience_request
+    from .products import product_topics
 
     blocked = []
 
@@ -288,7 +289,7 @@ def _topics(language):
     positive = _EXCLUSIONS.sub(remove, language)
     _, product = audience_request(positive.lower())
     excluded = {x.casefold() for x in blocked}
-    topics = tuple(t for t in tags(product) if t not in excluded)
+    topics = tuple(t for t in product_topics(product) if t not in excluded)
     return product, topics, tuple(dict.fromkeys(blocked))
 
 
@@ -368,6 +369,12 @@ def extract(text):
         return ". "
 
     normalized = normalize(text)
+    normalized = re.sub(
+        r"\b(?:ages?|aged)\s+\d{1,2}(?:\s*(?:-|–|to)\s*\d{1,2})?\b|\b\d{1,2}(?:\s*(?:-|–|to)\s*\d{1,2})?[ -]year[ -]olds?\b",
+        "audience",
+        normalized,
+        flags=re.IGNORECASE,
+    )
     if re.search(
         r"\b(?:minus|negative|not|instead of|never)\s+(?:(?:inr|rs\.?|₹)\s*)?\d",
         normalized,

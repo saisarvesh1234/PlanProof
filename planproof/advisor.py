@@ -355,7 +355,7 @@ def explain(p, c, m, question, llm):
 
 def change_scope(b, s):
     """Topic and exclusion changes require a fresh eligibility pass."""
-    from .discovery import tags
+    from .products import product_topics as tags
 
     avoid = re.fullmatch(r"(?:please )?(?:avoid|exclude|block)\s+(.+)", s)
     topic = re.fullmatch(
@@ -408,7 +408,7 @@ _SAME_SPEND = re.compile(
 
 def booking_request(p, s, m, focus):
     """Resolve a price reference within this turn before using prior chat focus."""
-    s = " ".join(s.rstrip("? ").split())
+    s = " ".join(s.rstrip("? …").split())
     highest = _COSTLIEST.search(s)
     limit = _SAME_SPEND.search(s)
     if not highest and not (limit and re.search(r"\b(?:replace|swap)\b", s)):
@@ -491,6 +491,52 @@ def booking_request(p, s, m, focus):
     return Reply(note, cid, q)
 
 
+def plan_question(p, text, previous):
+    """Answer read-only questions from the current or preceding saved version."""
+    question = text.rstrip(" ?")
+    if re.fullmatch(
+        r"(?:what (?:has )?changed|compare (?:this |it )?(?:to |with )?(?:the )?(?:last|previous|earlier) (?:version|plan)|how (?:does this|is this) (?:compare|different))",
+        question,
+    ):
+        if previous is None:
+            return Reply(
+                "This is your first version. There is no previous plan to compare."
+            )
+        return Reply(
+            f"Compared with the previous plan, {delta(previous, p)} "
+            f"Target chance {previous.stats.success:.1%} to {p.stats.success:.1%}."
+        )
+    if re.fullmatch(
+        r"(?:what(?:'s| is) (?:our |my |the )?(?:remaining budget|budget|spend|cost|total cost|total spend|left|left over)|how much (?:money |budget )?(?:is left|is (?:still )?available|(?:have (?:we|i)|do (?:we|i)) (?:have )?left|are we spending|have we spent|does (?:it|this|the plan) cost))(?: (?:in|of|from) (?:my |our |the )?budget)?",
+        question,
+    ):
+        return Reply(
+            f"Planned spend {inr(p.chosen.spend)} of {inr(p.brief.budget)}. "
+            f"Remaining {inr(p.brief.budget - p.chosen.spend)}. No payments have been made."
+        )
+    if re.fullmatch(
+        r"(?:who (?:is|has) |who's |which creator (?:has |is ))(?:the )?(?:riskiest|highest (?:audit )?risk|least reliable)(?: creator| booking)?",
+        question,
+    ):
+        worst = max(
+            (c for c in p.pool if c.creator in p.chosen.posts),
+            key=lambda c: c.audit.risk,
+        )
+        flags = ", ".join(worst.audit.flags) or "no specific flags"
+        return Reply(
+            f"{worst.creator} has the highest review score among booked creators "
+            f"({worst.audit.risk:.2f}/1). The review shows {flags}. This is not a fraud probability. "
+            "Ask 'What if they miss delivery?' or 'Replace them without spending more'.",
+            worst.creator,
+        )
+    if re.fullmatch(
+        r"(?:how (?:likely|confident) (?:are we|is it).*|(?:can|will|could) (?:we|i|this plan|this) (?:still )?(?:hit|reach|meet|achieve) (?:the |my |our )?(?:goal|target)|(?:how many|what) views (?:are we expecting|can i expect|can we expect|do we expect)|(?:what(?:'s| is) )?(?:our |the )?(?:projected|expected|estimated|forecast) (?:views|reach))",
+        question,
+    ) and not _AMOUNT.search(text):
+        return Reply(summary(p))
+    return None
+
+
 def converse(p, text, m, llm=None, focus=None, previous=None):
     s = text.casefold().replace("’", "'").strip().rstrip(".! ")
     if not s:
@@ -504,6 +550,27 @@ def converse(p, text, m, llm=None, focus=None, previous=None):
             "I can estimate views only. Sales, demographics and guaranteed results cannot be verified. "
             + summary(p)
         )
+    answer = plan_question(p, s, previous)
+    if answer:
+        return answer
+    # Resolve short hypothetical amounts only when a rupee denomination
+    # or explicit scale is present. Bare numbers still need clarification.
+    amount = re.fullmatch(
+        r"(?:what (?:if|about)|how about|could we (?:do it|manage) (?:for|with)|can we (?:do it|manage) (?:for|with))\s+((?:₹|rs\.?|inr)?\s*\d[\d,.]*\s*(?:lakh[s]?|lac[s]?|k|l|crore[s]?)?)\??",
+        s,
+    )
+    if amount and re.search(r"[a-z₹]", amount[1]):
+        s = f"what if the budget is {amount[1]}?"
+    s = re.sub(
+        r"^((?:please )?(?:raise|increase|lower|cut|reduce|trim)) it (by|to) ",
+        r"\1 the budget \2 ",
+        s,
+    )
+    if re.fullmatch(
+        r"(?:and |also )?(?:how much (?:do they|does (?:he|she)) (?:cost|charge)|what(?:'s| is) their (?:fee|price|cost)|their fee)\??",
+        s,
+    ):
+        s = "what is their price?"
     booking = booking_request(p, s, m, focus)
     if booking:
         return booking

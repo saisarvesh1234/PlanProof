@@ -57,6 +57,13 @@ FAMILIES = [
     ["travel", "photography", "hiking", "adventure", "tourism"],
     ["fashion", "styling", "shopping", "shoes"],
     ["finance", "savings", "education", "careers"],
+    ["gadgets", "laptops", "keyboards", "coding", "streaming", "audio"],
+    ["coffee", "tea", "dining", "cooking", "recipes"],
+    ["running", "cycling", "fitness", "yoga", "wellness"],
+    ["decor", "furniture", "gardening", "cleaning", "crafts", "shopping"],
+    ["jewelry", "fashion", "styling", "shopping"],
+    ["music", "dance", "movies", "comedy"],
+    ["education", "books", "science", "coding"],
 ]
 TOKEN = re.compile(r"[a-z]+[0-9]*")
 

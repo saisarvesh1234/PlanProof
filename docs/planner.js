@@ -1,6 +1,6 @@
 'use strict';
 
-// The three browser briefs use Balanced mode. Match optimizer.py's objective
+// The browser supports Balanced and Conservative. Match optimizer.py's objective
 // with a knapsack per topic, then combine topics after charging concentration.
 function createPlanner(campaign, draws) {
   const people = campaign.creators;
@@ -147,12 +147,12 @@ function createPlanner(campaign, draws) {
     return {mean:avg(totals),worst,riskiest,quantile,totals};
   }
 
-  function build(budget,exclude,target,swap=null) {
+  function build(budget,exclude,target,swap=null,safe=false) {
     if (!Number.isInteger(budget) || budget<200000 || budget>1200000) {
       throw Error('Choose a budget between ₹2 lakh and ₹12 lakh.');
     }
     const available = people.map((_,i)=>i).filter(i=>!exclude.includes(i));
-    const optimize = risk => solve(budget,available,risk,swap);
+    const optimize = risk => solve(budget,available,safe?Math.max(risk,0.85):risk,swap);
     const original = optimize(0);
     if (!original) throw Error(swap ? 'No replacement fits. Your plan is unchanged.' :
       'Could not fit four creators. Try another budget.');
@@ -192,12 +192,16 @@ function createPlanner(campaign, draws) {
       } else orders=original;
     } else orders=original;
     return {
-      orders:orders.slice().sort(([i],[j])=>i-j),budget,exclude,
+      target,safe,orders:orders.slice().sort(([i],[j])=>i-j),budget,exclude,
       mean:Math.round(stats.mean),p10:Math.round(stats.quantile(0.1)),
       p90:Math.round(stats.quantile(0.9)),
       hits:stats.totals.reduce((sum,x)=>sum+Number(x>=target),0)
     };
   }
+  build.absent=(orders,missing,target)=>{
+    const stats=simulate(orders.filter(([i])=>i!==missing),true);
+    return {mean:stats.mean,hits:stats.totals.reduce((sum,x)=>sum+Number(x>=target),0)};
+  };
   return build;
 }
 

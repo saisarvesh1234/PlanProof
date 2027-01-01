@@ -51,3 +51,12 @@ aside,.warn{background:var(--mint);padding:16px;border-radius:12px;margin:16px 0
 #reply:empty{display:none}
 @media(max-width:850px){.grid{display:block}main{padding-top:22px}.metrics{grid-template-columns:1fr 1fr}.metrics div:last-child{grid-column:1/-1}header{padding:12px 4%}.brand{font-size:23px}nav a{font-size:14px}.row{gap:8px}summary{gap:6px}body{font-size:16px}}
 @media print{header,footer,button,.demo-notice{display:none}.grid{display:block}.metrics,.metrics small{background:white;color:#111}details{break-inside:avoid}main{padding:0;width:100%}}
+.tick{margin:12px 0}
+.tick input{display:inline;width:20px;height:20px;vertical-align:middle;accent-color:var(--teal);margin:0 5px 3px 0}
+.tick[hidden]{display:none}
+#chips{margin-bottom:16px}
+#chips button{background:var(--mint)}
+#chips button:hover{background:#f9e7ca}
+#unsupported{color:#803702}
+#brief-copy{max-width:75ch;overflow-wrap:anywhere}
+#actions{margin:14px 0}
